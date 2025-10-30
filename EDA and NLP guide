@@ -1,0 +1,261 @@
+Шаблоны кода Python для EDA и NLP
+Data Science и Exploratory Data Analysis (EDA)
+Загрузка и предварительный анализ данных (pandas)
+
+Для загрузки данных из файла CSV используется функция pd.read_csv()
+pythonru.com
+. Например:
+
+import pandas as pd
+df = pd.read_csv('data.csv')  # Загрузка CSV-файла в DataFrame
+
+
+После этого можно посмотреть форму набора данных, несколько первых строк и сведения о столбцах:
+
+print(df.shape)    # Количество строк и столбцов
+print(df.head())   # Первые 5 строк
+print(df.info())   # Типы данных и пропуски
+print(df.describe())  # Описательная статистика (среднее, std, процентили):contentReference[oaicite:1]{index=1}
+
+
+Команда df.describe() выводит основные статистические характеристики числовых столбцов (среднее, стандартное отклонение, минимумы, максимумы и перцентили)
+learn.microsoft.com
+.
+
+Обработка пропусков, фильтрация, агрегация
+
+Для проверки пропусков используем df.isnull().sum(). Строки с пропусками можно удалить через df.dropna() или заполнить с помощью df.fillna() (например, средним значением)
+learn.microsoft.com
+. Пример:
+
+print(df.isnull().sum())            # Подсчет пропусков по столбцам
+df = df.dropna()                   # Удаляем строки с любыми пропусками
+df['column'] = df['column'].fillna(df['column'].mean())  # Заполняем NaN средним по столбцу
+
+
+Фильтрация выполняется с помощью логических выражений. Например, выберем строки с column > 0:
+
+filtered = df[df['column'] > 0]  # Строки, удовлетворяющие условию
+
+
+Для агрегации данных используем groupby(). Например, посчитаем среднее, максимальное и минимальное значение по группам:
+
+grouped = df.groupby('category')
+agg_df = grouped['value'].agg(['mean', 'max', 'min'])  # Среднее, макс, мин по группам
+print(agg_df)
+
+
+Метод groupby() группирует данные по колонке category, после чего к каждой группе применяются агрегирующие функции. В данном примере мы используем .agg(['mean','max','min'])
+habr.com
+.
+
+Визуализация с matplotlib и seaborn
+
+Для визуализации данных часто используют matplotlib и seaborn. Построим несколько типовых графиков:
+
+Гистограмма числовой колонки:
+
+import matplotlib.pyplot as plt
+plt.hist(df['numeric_column'], bins=10)  # Гистограмма числовой колонки:contentReference[oaicite:5]{index=5}
+plt.title("Гистограмма")
+plt.show()
+
+
+Точечный (scatter) график зависимости между двумя признаками:
+
+plt.scatter(df['x'], df['y'])  # Scatter plot:contentReference[oaicite:6]{index=6}
+plt.xlabel("X")
+plt.ylabel("Y")
+plt.title("Зависимость Y от X")
+plt.show()
+
+
+Столбчатая диаграмма с seaborn (Bar Plot):
+
+import seaborn as sns
+sns.barplot(x='category', y='value', data=df)  # Столбчатая диаграмма:contentReference[oaicite:7]{index=7}
+plt.title("Bar Plot")
+plt.show()
+
+
+Коробчатая диаграмма (Box Plot):
+
+sns.boxplot(x='category', y='value', data=df)  # Ящик с усами
+plt.title("Box Plot")
+plt.show()
+
+
+Тепловая карта корреляции:
+
+import numpy as np
+corr = df.corr()  # Матрица корреляций
+sns.heatmap(corr, annot=True, cmap='coolwarm')  # Тепловая карта
+plt.title("Корреляционная матрица")
+plt.show()
+
+Статистические описания и корреляция
+
+Для получения сводной статистики по всем числовым признакам используется df.describe()
+learn.microsoft.com
+. Матрицу корреляций можно вычислить методом df.corr() и отобразить через тепловую карту (как выше). Это позволяет быстро увидеть зависимости между признаками и обнаружить сильные линейные связи.
+
+Подготовка данных для модели
+
+При подготовке данных к обучению выделяем признаки (X) и цель (y), а затем разбиваем выборку на обучающую и тестовую. Например, с помощью train_test_split из sklearn
+realpython.com
+:
+
+from sklearn.model_selection import train_test_split
+
+X = df.drop('target', axis=1)  # Все столбцы, кроме целевого
+y = df['target']               # Целевой столбец
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)  # 20% данных — тестовые:contentReference[oaicite:10]{index=10}
+
+
+При необходимости проводят масштабирование признаков, например с помощью StandardScaler:
+
+from sklearn.preprocessing import StandardScaler
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+Простой пример модели (линейная регрессия) и её оценка
+
+В качестве примера обучим линейную регрессию и оценим качество её работы. Для регрессии используем LinearRegression из sklearn:
+
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+
+model = LinearRegression()
+model.fit(X_train, y_train)        # Обучение модели на тренировочных данных
+y_pred = model.predict(X_test)     # Прогноз на тестовых данных
+
+print("MSE:", mean_squared_error(y_test, y_pred))
+print("R^2:", r2_score(y_test, y_pred))  # Коэффициент детерминации
+
+
+Этот код обучает модель и печатает метрики MSE (Mean Squared Error) и R². Метод model.score(X_test, y_test) возвращает R², что позволяет оценивать долю объяснённой дисперсии
+geeksforgeeks.org
+.
+
+Natural Language Processing (NLP)
+Токенизация, удаление стоп-слов, лемматизация (nltk/spacy)
+
+Первый шаг NLP – разбить текст на токены (слова, предложения). С помощью NLTK делаем токенизацию и удаляем стоп-слова (частые “пустые” слова)
+medium.com
+:
+
+import nltk
+from nltk.tokenize import word_tokenize
+from nltk.corpus import stopwords
+
+nltk.download('punkt')
+nltk.download('stopwords')
+
+text = "Это пример текста для обработки."
+tokens = word_tokenize(text, language='russian')  # Токенизация
+stop_words = set(stopwords.words('russian'))       # Набор стоп-слов
+tokens = [t for t in tokens if t.lower() not in stop_words]  # Удаляем стоп-слова
+
+
+Для лемматизации (приведения слов к начальной форме) можно использовать spaCy:
+
+import spacy
+nlp = spacy.load("ru_core_news_sm")  # Русская модель spaCy
+doc = nlp(" ".join(tokens))
+lemmas = [token.lemma_ for token in doc]  # Леммы токенов
+print(lemmas)
+
+
+(При необходимости скачайте модель spaCy: python -m spacy download ru_core_news_sm.) Лемматизация упрощает слова к их базовым формам, что важно для снижения размерности признакового пространства.
+
+Векторизация текста (Bag of Words, TF-IDF)
+
+Преобразуем текст в числовые векторы. Самый простой метод – мешок слов (Bag of Words) с CountVectorizer
+habr.com
+:
+
+from sklearn.feature_extraction.text import CountVectorizer
+
+docs = ["Это первый документ.", "Это второй документ."]
+cv = CountVectorizer()
+X_bow = cv.fit_transform(docs)     # Преобразование в матрицу частот
+print(X_bow.toarray())
+print(cv.get_feature_names_out())   # Словарь токенов
+
+
+Для учёта важности слов используют TF-IDF. С помощью TfidfVectorizer получаем TF-IDF-веса
+habr.com
+:
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+
+tfidf = TfidfVectorizer()
+X_tfidf = tfidf.fit_transform(docs)
+print(X_tfidf.toarray())
+print(tfidf.get_feature_names_out())
+
+
+Каждая строка результирующей матрицы – вектор документа в новом признаковом пространстве.
+
+Построение модели классификации текста
+
+На основе признаков текста (например, TF-IDF) можно обучить модель классификации. Пример – логистическая регрессия:
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+
+labels = [0, 1, 0, 1]  # Пример меток (два класса)
+X = X_tfidf  # Используем ранее полученную матрицу TF-IDF
+# Разбиваем на train/test
+X_train, X_test, y_train, y_test = train_test_split(X, labels, test_size=0.5, random_state=42)
+
+clf = LogisticRegression()
+clf.fit(X_train, y_train)
+y_pred = clf.predict(X_test)
+print("Accuracy:", clf.score(X_test, y_test))
+
+
+Также часто применяют Multinomial Naive Bayes для текстовой классификации:
+
+from sklearn.naive_bayes import MultinomialNB
+
+nb = MultinomialNB()
+nb.fit(X_train, y_train)
+print("Accuracy NB:", nb.score(X_test, y_test))
+
+
+Для оценки результатов используйте classification_report или другие метрики.
+
+Пример анализа тональности
+
+Для анализа тональности (sentiment analysis) можно воспользоваться библиотекой TextBlob (для английского языка). Метод .sentiment возвращает полярность текста
+textblob.readthedocs.io
+:
+
+from textblob import TextBlob
+
+text = "I love this product!"
+blob = TextBlob(text)
+print(blob.sentiment)  # Sentiment(polarity, subjectivity)
+
+
+В данном примере polarity будет положительным (близким к 1), что указывает на позитивную окраску текста
+textblob.readthedocs.io
+. Для русского языка можно использовать аналогичные инструменты (например, DeepPavlov или transformers).
+
+Минимальный пример использования модели Hugging Face (BERT)
+
+С библиотекой transformers можно быстро получить предсказания от предобученной модели. Например, для классификации тональности:
+
+from transformers import pipeline
+
+nlp = pipeline("sentiment-analysis")  # По умолчанию используется предобученная модель
+result = nlp("I love using Hugging Face models")
+print(result)
+
+
+Этот код создаёт пайплайн sentiment-analysis и применяет его к строке. Вывод будет примерно вида [{'label': 'POSITIVE', 'score': 0.9998}]
+huggingface.co
+. По аналогии можно использовать модели BERT для других задач NLP (классификация, генерация и т.д.) благодаря удобному интерфейсу transformers.
